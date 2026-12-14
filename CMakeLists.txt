@@ -1,29 +1,30 @@
-cmake_minimum_required(VERSION 3.21)
+name: Build AutoDeco Gryzo Mod
 
-set(CMAKE_CXX_STANDARD 23)
-set(CMAKE_CXX_STANDARD_REQUIRED ON)
-set(CMAKE_CXX_VISIBILITY_PRESET hidden)
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - "**"
 
-if ("${CMAKE_SYSTEM_NAME}" STREQUAL "iOS" OR IOS)
-    set(CMAKE_OSX_ARCHITECTURES "arm64")
-else()
-    set(CMAKE_OSX_ARCHITECTURES "arm64;x86_64")
-endif()
+jobs:
+  build:
+    name: Build Windows Mod
+    runs-on: windows-latest
 
-project(AutoDeco VERSION 1.0.0)
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
 
-# Everything in src/ is part of the mod.
-# (tests/ is a standalone native test and is NOT built into the mod.)
-file(GLOB_RECURSE SOURCES CONFIGURE_DEPENDS src/*.cpp)
+      - name: Build Geode Mod
+        id: build
+        uses: geode-sdk/build-geode-mod@main
+        with:
+          target: Win64
+          sdk: latest
 
-add_library(${PROJECT_NAME} SHARED ${SOURCES})
-
-if (NOT DEFINED ENV{GEODE_SDK})
-    message(FATAL_ERROR "Unable to find Geode SDK! Please define GEODE_SDK environment variable to point to Geode")
-else()
-    message(STATUS "Found Geode: $ENV{GEODE_SDK}")
-endif()
-
-add_subdirectory($ENV{GEODE_SDK} ${CMAKE_CURRENT_BINARY_DIR}/geode)
-
-setup_geode_mod(${PROJECT_NAME})
+      - name: Upload Mod
+        uses: actions/upload-artifact@v4
+        with:
+          name: AutoDeco-Gryzo-Mod
+          path: ${{ steps.build.outputs.build-output }}
+          if-no-files-found: error
